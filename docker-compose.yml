@@ -61,6 +61,8 @@ services:
       JWKS_URL: http://keycloak:8080/realms/appraisal/protocol/openid-connect/certs
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
       KAFKA_BROKERS: kafka:9092
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-appraisal}
       OUTBOX_POLL_INTERVAL: ${OUTBOX_POLL_INTERVAL:-1s}
     ports:
       - "8080:8080"
@@ -73,6 +75,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      redis:
+        condition: service_healthy
 
 volumes:
   postgres_data:
