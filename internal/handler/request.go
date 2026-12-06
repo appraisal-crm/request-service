@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/appraisal-crm/request-service/internal/domain"
 	"github.com/appraisal-crm/request-service/internal/middleware"
 	"github.com/appraisal-crm/request-service/internal/service"
 	"github.com/go-chi/chi/v5"
@@ -188,6 +189,12 @@ func (h *requestHandler) ChangeStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := validate.Struct(dto); err != nil {
 		respondError(w, http.StatusBadRequest, firstValidationError(err))
+		return
+	}
+
+	switch dto.Status {
+	case domain.StatusInspectionCompleted, domain.StatusReportSent:
+		respondError(w, http.StatusUnprocessableEntity, "status is managed by service events")
 		return
 	}
 
