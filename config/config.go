@@ -11,6 +11,7 @@ type Config struct {
 	DatabaseURL        string
 	JWKSUrl            string
 	AllowedOrigins     string
+	InspectServiceURL  string
 	KafkaBrokers       string
 	KafkaConsumerGroup string
 	KafkaInspectTopic  string
@@ -31,6 +32,7 @@ func Load() *Config {
 		DatabaseURL:        dbURL,
 		JWKSUrl:            getEnv("JWKS_URL", "http://localhost:8180/realms/appraisal/protocol/openid-connect/certs"),
 		AllowedOrigins:     getEnv("ALLOWED_ORIGINS", "*"),
+		InspectServiceURL:  getEnv("INSPECT_SERVICE_URL", "http://localhost:8082"),
 		KafkaBrokers:       getEnv("KAFKA_BROKERS", "localhost:9092"),
 		KafkaConsumerGroup: getEnv("KAFKA_CONSUMER_GROUP", "request-service"),
 		KafkaInspectTopic:  getEnv("KAFKA_INSPECT_TOPIC", "inspect.events"),

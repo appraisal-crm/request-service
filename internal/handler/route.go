@@ -10,7 +10,7 @@ import (
 	httpSwagger "github.com/swaggo/http-swagger"
 )
 
-func NewRouter(svc service.RequestService, jwks keyfunc.Keyfunc, allowedOrigins []string) *chi.Mux {
+func NewRouter(svc service.RequestService, jwks keyfunc.Keyfunc, allowedOrigins []string, inspectServiceURL string) *chi.Mux {
 	r := chi.NewRouter()
 
 	r.Use(cors.Handler(cors.Options{
@@ -35,6 +35,7 @@ func NewRouter(svc service.RequestService, jwks keyfunc.Keyfunc, allowedOrigins 
 		r.With(middleware.RequireRoles("client", "appraiser", "admin")).Get("/requests/{id}", rh.GetByID)
 		r.With(middleware.RequireRoles("appraiser", "admin")).Patch("/requests/{id}", rh.Update)
 		r.With(middleware.RequireRoles("appraiser")).Patch("/requests/{id}/status", rh.ChangeStatus)
+		r.With(middleware.RequireRoles("inspector")).Get("/inspections/{id}/contact", rh.inspectionContact(inspectServiceURL))
 	})
 
 	return r
