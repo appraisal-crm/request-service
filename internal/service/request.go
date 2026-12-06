@@ -120,7 +120,7 @@ func (s *requestService) ChangeStatus(ctx context.Context, id uuid.UUID, newStat
 
 	oldStatus := req.Status
 	updatedAt := time.Now()
-	event := domain.NewRequestStatusChangedEvent(id, oldStatus, newStatus)
+	event := domain.NewRequestStatusChangedEvent(id, req.ClientID, req.Email, oldStatus, newStatus)
 
 	if err := s.repo.ChangeStatus(ctx, id, oldStatus, newStatus, updatedAt, event); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {

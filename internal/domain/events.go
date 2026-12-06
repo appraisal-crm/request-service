@@ -43,8 +43,10 @@ type RequestCreatedData struct {
 
 // RequestStatusChangedData is the payload for EventTypeRequestStatusChanged.
 type RequestStatusChangedData struct {
-	OldStatus Status `json:"old_status"`
-	NewStatus Status `json:"new_status"`
+	ClientEmail string    `json:"client_email,omitempty"`
+	ClientID    uuid.UUID `json:"client_id"`
+	OldStatus   Status    `json:"old_status"`
+	NewStatus   Status    `json:"new_status"`
 }
 
 // NewRequestCreatedEvent builds the envelope for a newly created request.
@@ -67,7 +69,7 @@ func NewRequestCreatedEvent(r Request) EventEnvelope {
 }
 
 // NewRequestStatusChangedEvent builds the envelope for a status transition.
-func NewRequestStatusChangedEvent(requestID uuid.UUID, oldStatus, newStatus Status) EventEnvelope {
+func NewRequestStatusChangedEvent(requestID, clientID uuid.UUID, clientEmail string, oldStatus, newStatus Status) EventEnvelope {
 	return EventEnvelope{
 		EventID:    uuid.New(),
 		EventType:  EventTypeRequestStatusChanged,
@@ -75,8 +77,10 @@ func NewRequestStatusChangedEvent(requestID uuid.UUID, oldStatus, newStatus Stat
 		OccurredAt: time.Now().UTC(),
 		RequestID:  requestID,
 		Data: RequestStatusChangedData{
-			OldStatus: oldStatus,
-			NewStatus: newStatus,
+			ClientEmail: clientEmail,
+			ClientID:    clientID,
+			OldStatus:   oldStatus,
+			NewStatus:   newStatus,
 		},
 	}
 }
