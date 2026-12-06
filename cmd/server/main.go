@@ -75,7 +75,7 @@ func main() {
 	repo := repository.NewPostgresRepository(db)
 	svc := service.NewRequestService(repo)
 	allowedOrigins := strings.Split(cfg.AllowedOrigins, ",")
-	router := handler.NewRouter(svc, jwks, allowedOrigins)
+	router := handler.NewRouter(svc, jwks, allowedOrigins, cfg.InspectServiceURL)
 
 	addr := fmt.Sprintf(":%s", cfg.ServerPort)
 	srv := &http.Server{
