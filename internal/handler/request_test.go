@@ -715,3 +715,20 @@ func TestHealth_OK(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
 	assert.Equal(t, "ok", body["status"])
 }
+
+func TestChangeStatus_RejectsServiceManagedTransitions(t *testing.T) {
+	for _, status := range []domain.Status{domain.StatusInspectionCompleted, domain.StatusReportSent} {
+		t.Run(string(status), func(t *testing.T) {
+			svc := &mockService{}
+			h := newRequestHandler(svc)
+			id := uuid.New()
+			w := httptest.NewRecorder()
+			r := newAuthedRequest(http.MethodPatch, "/requests/"+id.String()+"/status", `{"status":"`+string(status)+`"}`, reqOptions{
+				userID: uuid.New(), roles: []string{"appraiser"}, urlParams: map[string]string{"id": id.String()},
+			})
+			h.ChangeStatus(w, r)
+			assert.Equal(t, http.StatusUnprocessableEntity, w.Code)
+			svc.AssertNotCalled(t, "ChangeStatus", mock.Anything, mock.Anything, mock.Anything)
+		})
+	}
+}
