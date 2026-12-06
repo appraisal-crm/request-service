@@ -70,6 +70,9 @@ func NewRequestCreatedEvent(r Request) EventEnvelope {
 
 // NewRequestStatusChangedEvent builds the envelope for a status transition.
 func NewRequestStatusChangedEvent(requestID, clientID uuid.UUID, clientEmail string, oldStatus, newStatus Status) EventEnvelope {
+	if newStatus != StatusReportSent {
+		clientEmail = ""
+	}
 	return EventEnvelope{
 		EventID:    uuid.New(),
 		EventType:  EventTypeRequestStatusChanged,
